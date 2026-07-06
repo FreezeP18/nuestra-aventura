@@ -1,0 +1,1375 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Nuestra Pookie Aventura 💕</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Lora:ital,wght@1,500;1,600&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root {
+  --color-bg-top: #f3e1e4;
+  --color-bg-bottom: #e8cfd1;
+  --color-ink: #3d1f2b;
+  --color-ink-soft: #6b4552;
+  --color-paper: #fffbf3;
+  --color-berry: #a6355a;
+  --color-berry-dark: #7c2743;
+  --color-brass: #c9a24b;
+  --color-brass-light: #e3c97a;
+  --color-sage: #7e9b7e;
+  --color-muted-rose: #c9909b;
+  --shadow-soft: 0 8px 22px rgba(61, 31, 43, 0.16);
+  --radius: 20px;
+  --font-display: 'Fredoka', sans-serif;
+  --font-hand: 'Lora', serif;
+  --font-body: 'Nunito', sans-serif;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: var(--font-body);
+  background:
+    radial-gradient(circle at 12% 18%, rgba(227, 201, 122, 0.38), transparent 42%),
+    radial-gradient(circle at 88% 12%, rgba(166, 53, 90, 0.18), transparent 45%),
+    radial-gradient(circle at 80% 88%, rgba(126, 155, 126, 0.2), transparent 42%),
+    radial-gradient(circle at 15% 92%, rgba(201, 144, 155, 0.3), transparent 42%),
+    repeating-radial-gradient(circle at 0 0, transparent 0, transparent 17px, rgba(61, 31, 43, 0.03) 17px, rgba(61, 31, 43, 0.03) 18px),
+    linear-gradient(180deg, var(--color-bg-top) 0%, var(--color-bg-bottom) 100%);
+  background-attachment: fixed;
+  color: var(--color-ink);
+  min-height: 100vh;
+  overflow-x: hidden;
+  position: relative;
+}
+
+.hidden { display: none !important; }
+
+/* Fondo de corazones flotantes */
+#floating-hearts-bg {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+  z-index: 0;
+}
+.floating-heart-bg {
+  position: absolute;
+  bottom: -50px;
+  font-size: 1.4rem;
+  opacity: 0.2;
+  animation: floatUp linear infinite;
+}
+@keyframes floatUp {
+  to { transform: translateY(-110vh) rotate(20deg); opacity: 0; }
+}
+
+#effects-canvas {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 999;
+}
+
+/* Contador de corazones tipo sello */
+#hearts-display {
+  position: fixed;
+  top: 16px;
+  right: 16px;
+  width: 62px;
+  height: 62px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 32% 30%, var(--color-brass-light), var(--color-brass) 65%, #a9822f 100%);
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.28);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  z-index: 100;
+  color: var(--color-paper);
+}
+#heart-icon { cursor: pointer; font-size: 1.2rem; user-select: none; line-height: 1; }
+#hearts-count { font-size: 0.75rem; font-weight: 800; margin-top: 1px; }
+
+#app {
+  position: relative;
+  z-index: 1;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 24px 16px 60px;
+}
+
+.screen {
+  display: none;
+  width: 100%;
+  max-width: 640px;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  animation: fadeIn 0.5s ease;
+}
+.screen.active { display: flex; }
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.screen-title {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 2rem;
+  color: var(--color-berry-dark);
+  margin-bottom: 4px;
+}
+.screen-subtitle {
+  margin-bottom: 24px;
+  color: var(--color-ink-soft);
+  font-weight: 600;
+}
+
+.card {
+  background: var(--color-paper);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-soft);
+  padding: 32px 24px;
+  width: 100%;
+}
+
+.btn {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 1rem;
+  border: none;
+  border-radius: 999px;
+  padding: 14px 32px;
+  cursor: pointer;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+.btn-primary {
+  background: linear-gradient(135deg, var(--color-berry), var(--color-berry-dark));
+  color: var(--color-paper);
+  box-shadow: var(--shadow-soft);
+}
+.btn-primary:hover { transform: translateY(-2px) scale(1.03); }
+.btn-primary:disabled { opacity: 0.6; cursor: default; transform: none; }
+.btn-small { padding: 8px 18px; font-size: 0.85rem; margin-top: 8px; }
+.btn-link {
+  background: none;
+  border: none;
+  color: var(--color-berry-dark);
+  text-decoration: underline;
+  cursor: pointer;
+  margin-top: 28px;
+  font-family: var(--font-body);
+  font-weight: 700;
+  font-size: 0.85rem;
+  opacity: 0.75;
+  display: block;
+}
+
+/* Intro */
+.intro-card { text-align: center; }
+.intro-message {
+  font-family: var(--font-hand);
+  font-style: italic;
+  font-size: 1.5rem;
+  margin-bottom: 24px;
+  line-height: 1.5;
+  color: var(--color-ink);
+}
+
+/* Nivel 2: camino de recuerdos */
+.trail {
+  position: relative;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 34px;
+  padding: 10px 0 30px;
+  margin-bottom: 12px;
+}
+.trail::before {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 0;
+  bottom: 0;
+  width: 3px;
+  transform: translateX(-50%);
+  background: repeating-linear-gradient(to bottom, var(--color-brass) 0, var(--color-brass) 8px, transparent 8px, transparent 16px);
+  opacity: 0.6;
+  z-index: 0;
+}
+.trail-stop {
+  position: relative;
+  z-index: 1;
+  width: 64%;
+  background: var(--color-paper);
+  border-radius: 16px;
+  padding: 16px 12px;
+  box-shadow: var(--shadow-soft);
+  cursor: pointer;
+  transition: transform 0.2s ease;
+}
+.trail-stop:hover { transform: translateY(-3px); }
+.trail-left { align-self: flex-start; margin-left: 4%; }
+.trail-right { align-self: flex-end; margin-right: 4%; }
+.trail-stop .emoji { font-size: 2.1rem; display: block; margin-bottom: 6px; }
+.trail-stop .name { font-size: 0.85rem; font-weight: 700; }
+.trail-stop.visited { opacity: 0.55; }
+.trail-stop .check { position: absolute; top: 8px; right: 10px; color: var(--color-berry); font-weight: 800; }
+
+/* Polaroids */
+.polaroid {
+  background: var(--color-paper);
+  padding: 8px 8px 22px 8px;
+  border-radius: 3px;
+  box-shadow: 0 8px 18px rgba(61, 31, 43, 0.22);
+  display: inline-block;
+  width: 100%;
+  max-width: 260px;
+}
+.polaroid.polaroid-sm { max-width: 110px; padding: 5px 5px 14px 5px; }
+.tilt-left { transform: rotate(-3deg); }
+.tilt-right { transform: rotate(2.5deg); }
+.modal-photo {
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  display: block;
+  border-radius: 2px;
+}
+.modal-photo-placeholder {
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  border-radius: 2px;
+  background: repeating-linear-gradient(45deg, #f3e1e4, #f3e1e4 10px, #e8cfd1 10px, #e8cfd1 20px);
+  border: 2px dashed var(--color-berry);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  color: var(--color-berry-dark);
+  font-size: 0.7rem;
+  font-weight: 700;
+  text-align: center;
+  padding: 8px;
+}
+.polaroid-sm .modal-photo-placeholder { font-size: 0.55rem; }
+
+/* Modal */
+.modal-overlay {
+  position: fixed; inset: 0;
+  background: rgba(61, 31, 43, 0.55);
+  display: flex; align-items: center; justify-content: center;
+  z-index: 200; padding: 20px;
+}
+.modal-box {
+  background: var(--color-paper);
+  border-radius: var(--radius);
+  padding: 28px 20px;
+  max-width: 460px;
+  width: 100%;
+  max-height: 85vh;
+  overflow-y: auto;
+  position: relative;
+  text-align: center;
+}
+.modal-close {
+  position: absolute; top: 12px; right: 16px;
+  background: none; border: none; font-size: 1.2rem; cursor: pointer;
+  color: var(--color-ink);
+}
+.modal-story { margin: 16px 0 20px; }
+.story-text {
+  font-family: var(--font-hand);
+  font-style: italic;
+  font-size: 1.15rem;
+  line-height: 1.6;
+  color: var(--color-ink);
+}
+
+/* Quiz */
+.quiz-card { text-align: center; }
+.quiz-question { font-weight: 700; font-size: 1.1rem; }
+.options-list { display: flex; flex-direction: column; gap: 10px; margin: 20px 0; }
+.option-btn {
+  background: var(--color-bg-top);
+  border: 2px solid transparent;
+  border-radius: 14px;
+  padding: 12px;
+  font-family: var(--font-body);
+  font-weight: 700;
+  font-size: 0.95rem;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  color: var(--color-ink);
+  white-space: pre-line;
+}
+.option-btn:hover:not(:disabled) { border-color: var(--color-berry); }
+.option-btn:disabled { cursor: default; }
+.option-btn.correct { background: #e3ebe1; border-color: var(--color-sage); }
+.option-btn.incorrect { background: #f2dde1; border-color: var(--color-muted-rose); }
+.feedback { min-height: 24px; font-weight: 700; color: var(--color-berry-dark); }
+
+/* Nivel 4: objetos */
+.objects-room {
+  position: relative;
+  width: 100%;
+  height: 340px;
+  background: var(--color-bg-top);
+  border-radius: var(--radius);
+  margin-bottom: 20px;
+  overflow: hidden;
+}
+.room-object {
+  position: absolute;
+  font-size: 2.6rem;
+  cursor: pointer;
+  filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.18));
+  transition: transform 0.2s ease;
+}
+.room-object:hover { transform: scale(1.15); }
+.room-object.found { opacity: 0.25; pointer-events: none; }
+
+/* Nivel 5: minijuego */
+.minigame-stats {
+  display: flex; gap: 24px; font-weight: 800; margin-bottom: 16px; font-size: 1.1rem;
+  font-family: var(--font-display);
+  color: var(--color-berry-dark);
+}
+.minigame-area {
+  position: relative;
+  width: 100%;
+  height: 380px;
+  background: var(--color-bg-top);
+  border-radius: var(--radius);
+  overflow: hidden;
+  margin-bottom: 20px;
+}
+.falling-item {
+  position: absolute;
+  top: -40px;
+  font-size: 2rem;
+  cursor: pointer;
+  animation-name: fall;
+  animation-timing-function: linear;
+  animation-fill-mode: forwards;
+  user-select: none;
+}
+@keyframes fall { to { top: 100%; } }
+
+/* Nivel 6: puerta */
+.door-container {
+  position: relative;
+  width: 100%;
+  max-width: 280px;
+  height: 300px;
+  margin: 20px auto;
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: var(--shadow-soft);
+}
+.door-panel {
+  position: absolute; top: 0; bottom: 0; width: 50%;
+  background: repeating-linear-gradient(90deg, #6b4030, #6b4030 8px, #5a3427 8px, #5a3427 16px);
+  transition: transform 1.2s ease;
+}
+.door-left { left: 0; }
+.door-right { right: 0; }
+.door-handle {
+  position: absolute; top: 50%; left: 50%;
+  width: 26px; height: 26px;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, var(--color-brass-light), var(--color-brass));
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.4);
+  z-index: 2;
+  transition: opacity 0.6s ease;
+}
+.door-glow {
+  position: absolute; inset: 0;
+  background: radial-gradient(circle, var(--color-brass-light), transparent 70%);
+  opacity: 0;
+  transition: opacity 1s ease;
+}
+.door-container.open .door-left { transform: translateX(-100%); }
+.door-container.open .door-right { transform: translateX(100%); }
+.door-container.open .door-handle { opacity: 0; }
+.door-container.open .door-glow { opacity: 0.85; }
+
+/* Final */
+.final-photos {
+  display: flex; flex-wrap: wrap; gap: 14px; justify-content: center; margin-bottom: 20px;
+  min-height: 110px;
+}
+.final-message {
+  font-size: 1.5rem; max-width: 480px; margin-bottom: 28px;
+}
+.giant-heart {
+  font-size: 7rem;
+  animation: popIn 0.6s ease;
+}
+@keyframes popIn {
+  0% { transform: scale(0); opacity: 0; }
+  70% { transform: scale(1.15); opacity: 1; }
+  100% { transform: scale(1); }
+}
+.couple-names {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 1.6rem;
+  color: var(--color-berry-dark);
+  margin-top: 8px;
+}
+#celebration { margin-top: 10px; margin-bottom: 10px; }
+
+/* Extras / easter eggs */
+.extras-panel {
+  margin-top: 10px;
+  background: var(--color-paper);
+  border-radius: var(--radius);
+  padding: 20px;
+  width: 100%;
+  max-width: 420px;
+  box-shadow: var(--shadow-soft);
+}
+.extra-block { margin-bottom: 16px; text-align: left; }
+.extra-block:last-child { margin-bottom: 0; }
+.extra-block label { display: block; font-size: 0.8rem; margin-bottom: 6px; font-weight: 700; color: var(--color-ink-soft); }
+.extra-block input {
+  width: 100%; padding: 10px; border-radius: 10px; border: 2px solid var(--color-bg-top);
+  font-family: var(--font-body); margin-bottom: 6px; font-weight: 600;
+}
+.secret-result { margin-top: 10px; }
+
+.secret-toast {
+  position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%);
+  background: var(--color-berry-dark); color: var(--color-paper);
+  padding: 14px 22px; border-radius: 999px; box-shadow: var(--shadow-soft);
+  z-index: 300; max-width: 90%; text-align: center; font-weight: 700;
+}
+
+#hidden-trigger {
+  position: fixed;
+  bottom: 10px;
+  left: 10px;
+  width: 24px;
+  height: 24px;
+  opacity: 0.1;
+  font-size: 1.2rem;
+  cursor: pointer;
+  z-index: 50;
+}
+#hidden-trigger::before { content: '❤️'; }
+#hidden-trigger:hover { opacity: 0.4; }
+
+.collage-gallery { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin-bottom: 16px; }
+
+@media (max-width: 480px) {
+  .screen-title { font-size: 1.7rem; }
+  .intro-message { font-size: 1.4rem; }
+  .trail-stop { width: 72%; }
+  .door-container { max-width: 220px; height: 250px; }
+  .final-message { font-size: 1.25rem; }
+}
+
+</style>
+</head>
+<body>
+
+<canvas id="effects-canvas"></canvas>
+<div id="floating-hearts-bg"></div>
+
+<!-- Contador de corazones (visible desde nivel 2 en adelante) -->
+<div id="hearts-display" class="hidden">
+  <span id="heart-icon">❤️</span>
+  <span id="hearts-count">0</span>
+</div>
+
+<div id="app">
+
+  <!-- NIVEL 1: INTRO -->
+  <section id="screen-intro" class="screen active">
+    <div class="card intro-card">
+      <p id="intro-message" class="intro-message"></p>
+      <button id="btn-start" class="btn btn-primary"></button>
+    </div>
+  </section>
+
+  <!-- NIVEL 2: MAPA DE RECUERDOS -->
+  <section id="screen-map" class="screen">
+    <h2 class="screen-title">Nuestros recuerdos</h2>
+    <p class="screen-subtitle">Toca cada parada del camino para revivirla</p>
+    <div id="places-grid" class="trail"></div>
+    <button id="btn-map-continue" class="btn btn-primary hidden">Continuar</button>
+  </section>
+
+  <!-- NIVEL 3: QUIZ -->
+  <section id="screen-quiz" class="screen">
+    <h2 class="screen-title">Quiz de pareja</h2>
+    <p id="quiz-progress" class="screen-subtitle"></p>
+    <div class="card quiz-card">
+      <p id="quiz-question" class="quiz-question"></p>
+      <div id="quiz-options" class="options-list"></div>
+      <p id="quiz-feedback" class="feedback"></p>
+    </div>
+    <button id="btn-quiz-continue" class="btn btn-primary hidden">Continuar</button>
+  </section>
+
+  <!-- NIVEL 4: OBJETOS -->
+  <section id="screen-objects" class="screen">
+    <h2 class="screen-title">Busca los recuerdos</h2>
+    <p class="screen-subtitle">Encuentra estos objetos especiales</p>
+    <div id="objects-room" class="objects-room"></div>
+    <button id="btn-objects-continue" class="btn btn-primary hidden">Continuar</button>
+  </section>
+
+  <!-- NIVEL 5: MINIJUEGO -->
+  <section id="screen-minigame" class="screen">
+    <h2 class="screen-title">Atrapa corazones</h2>
+    <div class="minigame-stats">
+      <span>⏱️ <span id="minigame-time">30</span>s</span>
+      <span>✨ <span id="minigame-score">0</span> pts</span>
+    </div>
+    <div id="minigame-area" class="minigame-area"></div>
+    <button id="btn-minigame-start" class="btn btn-primary">Empezar</button>
+    <div id="minigame-results" class="hidden">
+      <p id="minigame-results-text" class="feedback"></p>
+      <button id="btn-minigame-continue" class="btn btn-primary">Continuar</button>
+    </div>
+  </section>
+
+  <!-- NIVEL 6: PUERTA FINAL -->
+  <section id="screen-door" class="screen">
+    <h2 class="screen-title">La puerta final</h2>
+    <p class="screen-subtitle">Reuniste <strong id="door-heart-count">0</strong> corazones</p>
+    <div class="door-container">
+      <div class="door-panel door-left"></div>
+      <div class="door-panel door-right"></div>
+      <div class="door-handle"></div>
+      <div class="door-glow"></div>
+    </div>
+    <button id="btn-open-door" class="btn btn-primary">Abrir la puerta</button>
+  </section>
+
+  <!-- FINAL -->
+  <section id="screen-final" class="screen">
+    <div id="final-photos" class="final-photos"></div>
+    <p id="final-message" class="final-message story-text"></p>
+    <button id="btn-replay" class="btn btn-primary"></button>
+    <div id="celebration" class="hidden">
+      <div class="giant-heart">❤️</div>
+      <p id="couple-names" class="couple-names"></p>
+    </div>
+    <button id="btn-restart-game" class="btn-link">🔁 Volver a jugar desde el inicio</button>
+
+    <!-- Easter egg: panel de extras -->
+    <button id="btn-extras" class="btn-link">✨ ¿Encontraste algo más?</button>
+    <div id="extras-panel" class="hidden extras-panel">
+      <div class="extra-block">
+        <label for="secret-date-input">Escribe una fecha especial (AAAA-MM-DD):</label>
+        <input type="text" id="secret-date-input" placeholder="2024-02-14">
+        <button id="btn-secret-date" class="btn btn-small">Desbloquear</button>
+        <p id="secret-letter-result" class="secret-result story-text hidden"></p>
+      </div>
+      <div class="extra-block">
+        <label for="nickname-input">Escribe el apodo que te digo:</label>
+        <input type="text" id="nickname-input" placeholder="...">
+        <button id="btn-nickname" class="btn btn-small">Desbloquear</button>
+        <div id="surprise-video-result" class="secret-result hidden"></div>
+      </div>
+    </div>
+
+    <!-- Easter egg: botón casi invisible escondido en la esquina -->
+    <div id="hidden-trigger"></div>
+  </section>
+
+</div>
+
+<!-- Modal reutilizable -->
+<div id="modal-overlay" class="modal-overlay hidden">
+  <div class="modal-box">
+    <button id="modal-close" class="modal-close">✕</button>
+    <div id="modal-content"></div>
+  </div>
+</div>
+
+<!-- Toast del mensaje secreto del corazón -->
+<div id="secret-toast" class="secret-toast hidden"></div>
+
+<!-- Modal del collage escondido -->
+<div id="collage-modal" class="modal-overlay hidden">
+  <div class="modal-box">
+    <button id="collage-close" class="modal-close">✕</button>
+    <div id="collage-content"></div>
+  </div>
+</div>
+
+<script id="content-data">
+
+// ============================================================
+//  CONTENIDO — EDITA AQUÍ
+//  Todo lo que necesitas cambiar para personalizar el juego
+//  está en este objeto. No necesitas tocar nada más abajo.
+// ============================================================
+const CONTENT = {
+
+  meta: {
+    playerName: "Jimenita Pookie",
+    creatorName: "Pookie Sebas"
+  },
+
+  // Pantalla de inicio (Nivel 1)
+  intro: {
+    message: "Para la cosita mas mas linda del mundo, ¿¿Preparada para el pookie reto??",
+    buttonText: "Comenzar🐝"
+  },
+
+  // Nivel 2 — Camino de recuerdos (5 lugares).
+  // photo: coloca el archivo en assets/images/ con ese nombre exacto (o cambia la ruta aquí).
+  // correct: posición de la respuesta correcta en "options", empezando en 0.
+  places: [
+    {
+      id: "inicio",
+      emoji: "📲",
+      name: "¿Cual fue nuestro primer mensaje?",
+      photo: "assets/images/Foto 1.jpeg",
+      story: "Todo lo que hoy somos empezó gracias a un increible match en Bumble hace 7 meses. Quién diría que unas cuantas palabras iban a convertirse en llamadas interminables, citas, aventuras y en la persona que más amo ❤️",
+      question: "¿Cual fue nuestro primer mensaje?",
+      options: [
+    "Jimenita Pookie: Hey, que buen disfraz jajaja\nPookie: Heyy heyyy, jajaja gracias, ¡igual, qué buena chema! Aguante Boooca 🟡🔵",
+    "Jimenita Pookie: Holaaa sexy y guapo, me das tu numero porfa? (inserte mordedura de dedo)\nPookie: Primero que todo buenos dias, bella dama sensual, por supuesto que me encantaria darte mi numero, es el 84290828 (guiño guiño)",
+    "Pookie: ¿Hola nena, *le corteja, me llaman el sexy pooks, te gustaria ir a tomar unn cafe tu y yoo?? \n Jimenita Pookie : Ohhh por dios me derrito de tanta belleza y sensualidad 🫠, Siiiiiiii quiero veamonos hoy guapeton",
+    "Jimenita Pookie: Me salió tu perfil como 5 veces, ya era una señal \nPookie: ¿y que te parece si le hacemos caso a esa señal y pasamos juntos toda nuestras vidas👀?"
+  ],
+      correct: 0
+    },
+    {
+      id: "primera-cita",
+      emoji: "☕",
+      name: "Nuestra primera cita (con foto de la segunda AJAJJAJAJA)",
+      photo: "assets/images/Foto 2.jpeg",
+      story: "Este día fue increíble. Era el segundo día desde que, empezamos a hablar y ya teníamos una cita. ❤️ Creo que esto nunca te lo había dicho, pero desde esos primeros mensajes y date sentí una conexión tan bonita y tan profunda con vos que pensé: ' ocupo salir con ella, quiero pasar el resto de mi vida con esta mujer.' Estaba cagadísimo de los nervios, pero dije: 'pa' delante, sin miedo.' Y, como a toda situacion en la vida dije: 'Nah, I'd win.' Y sí... gané. porque te encontré a vos. Y ese ha sido, por muchísimo, el premio más grande de mi vida.",
+      question: "¿Cuantos vasos rompio pookie?",
+      options: [
+      "3",
+      "222",
+      "1"],
+      correct: 2
+    },
+    {
+      id: "monte-verde",
+      emoji: "🌄",
+      name: "Nuesto Primer Trip",
+      photo: "assets/images/Foto 3.jpeg",
+     story: "Nuestro primer viajecito a la montaña. ❤️\n\nY qué viajecito, por Dios. Amor, hiciste de esos días uno de los momentos más importantes de toda mi vida. Nunca, JAMÁS, me había sentido así en un cumpleaños.\n\nElegiste un lugar tan hermoso, con unas vistas increíbles (incluyéndote a vos... kuchau 😌).\n\nGenuinamente no puedo dejar de agradecerte por hacer que todo fuera tan lindo y tan mágico. No sabés la ilusión que me dieron esos días; de verdad, fueron simplemente perfectos.\n\nTirarnos del canopy juntos, cocinarnos el uno al otro, viajar tantas horas a tu lado sin quedarnos nunca sin tema de conversación, dormir abrazaditos, verte manejar por esas carreteras de montaña... cada pequeño momento se convirtió en un recuerdo que voy a guardar toda la vida.\n\nSi pudiera volver a vivir un cumpleaños una y otra vez, elegiría ese, siempre con vos mi pookie. ❤️",
+      question: "¿Cómo se llamaba nuestro perrito guardian?",
+      options: ["Balú", "Babú", "Pipza"],
+      correct: 0
+    },
+    {
+      id: "restaurante",
+      emoji: "🍽️",
+      name: "Nuestra cafeteria favorita",
+      photo: "assets/images/Foto 4.jpeg",
+      story: "Nuestra primera cita, nuestro primer mesaversario y muchísimas otras veces volvimos acá. ❤️ No creo que exista un lugar con empanadas tan ricas como este, y ni hablar del quequito de pistacho... simplemente es invencible. \n\nUn fun fact de nuestra primera cita es que yo no tenía mucha plata jajajaja, entonces apenas me alcanzaba para muy poquitas cosas. Y, para nuestra suerte (o por los nervios que teníamos los dos), al final solo pedimos unos frescos. Quién diría que una cita tan improvisada iba a terminar siendo el inicio de todo.\n\nEste lugar significa muchísimo para mí porque aquí fue donde pude conocerte de verdad. Donde escuché tu risa por primera vez, donde empezamos a hablar sin parar, donde poco a poco me fui derritiendo por vos y donde confirmé que quería seguir viéndote una y otra vez.\n\nCada vez que volvemos siento que revivimos un pedacito de ese primer día, y eso hace que esta cafetería siempre tenga un lugar muy especial en mi corazón. ❤️",
+      question: "¿Qué es lo mas emblematico de ir acá?",
+      options: ["Que llueva y pookie te de su sweater verde", "Pedir empanaditas", "Derretime viendo esos ojitos nindos"],
+      correct: [0, 1, 2]
+    },
+    {
+      id: "lugar-especial",
+      emoji: "❤️",
+      name: "Un lugar importante para nosotros",
+      photo: "assets/images/Foto 5.jpeg",
+     story: "Si hay un lugar especial para nuestra relación, es este: la famosa Pookie Mesita. ❤️\n\nTodavía me acuerdo de nuestra primera date. Caminamos por Anderes y, cuando volvimos de ver las lucecitas de San Joaquín, fuimos a ver las de tu condominio porque querías enseñarme la casa de unos vecinos. Y vaya día... fue ahí donde vi por primera vez la Pookie Mesita.\n\nTan solo 4 días después volví a ese mismo lugar para darte tus primeras flores. 🌹 Y, seguidito de eso, llegó un beso que para mí fue único y perfecto... aunque los dos sabemos que fue un JAJAJAJAJ por los nervios. \n\nCon el tiempo este lugar se convirtió en nuestro rinconcito. Aquí hemos pintado, hablado durante horas, planeado un montón de cosas, compartido besitos y simplemente disfrutado de estar juntos. También fue aquí donde me diste el collar de Navidad, un regalo que voy a atesorar siempre porque cada vez que lo veo me acuerdo de vos y de ese momento tan especial. 🎄❤️\n\nY cómo olvidar uno de nuestros besos más lindos, bajo la lluvia... para después salir corriendo como dos locos. 😂❤️\n\nCreo que le tengo tantísimo cariño a esta mesita porque, de alguna forma, siento que es muy nuestra. Ha estado presente en muchísimos de los momentos más bonitos de nuestra historia y sé que todavía le quedan muchísimos recuerdos más por guardar. Te amo, Pookie. 🫶❤️",
+      question: "¿Cuales pringles probamos en esta mesita?",
+      options: ["Cebolla y Queso", "Mostaza Miel", "Cangrejo"],
+      correct: 1
+    }
+  ],
+
+  // Nivel 3 — Quiz de pareja
+  quiz: [
+    { question: "¿Quién dijo 'Te amo' primero (no tecnicamente)?", options: ["Jimenita Pookie", "Sebas"], correct: 1 },
+    { question: "¿Cuál fue nuestro primer regalo?", options: ["Flores", "Tu Sonrisa", "Tu entusiasmo"], correct: [0, 1, 2] },
+    { question: "¿Qué canción nos recuerda?", options: ["Pasos de Gigantes", "Camila y la gallina"], correct: [0, 1] },
+    { question: "¿Qué apodo te digo más?", options: ["Mi Ling Ling", "Mi Pookie", "Mi pe causita", "Mi pollita de colores", "Princesa Pookie", "Mi cosita linda"], correct: [0, 1, 2, 3, 4, 5] },
+    { question: "¿Qué película vimos juntos que me recuerda a vos?", options: ["Lizzard", "Una vida de Pookies", "Belly"], correct: 0 }
+  ],
+
+  // Nivel 4 — Objetos con historia.
+  // Nota: el diseño tiene 5 posiciones fijas en el "cuarto". Si cambias la
+  // cantidad de objetos, ajusta también OBJECT_POSITIONS más abajo en el código.
+ objects: [
+  {
+    id: "camara",
+    emoji: "📸",
+    name: "Una cámara",
+    story: "Tu cámara significa muchísimo para mí. Gracias a ella tenemos nuestras primeras fotos juntos y un montón de recuerdos que podemos volver a revivir una y otra vez. Me encanta que cada vez que sacamos una foto no solo capturamos un momento, sino una pequeña parte de nuestra historia. Espero que con esa cámara sigamos llenando una galería infinita de aventuras, sonrisas y momentos a tu lado. (Compremos mas cartuchos)"
+  },
+  {
+    id: "peluche",
+    emoji: "🐻",
+    name: "Un peluche",
+    story: "Stitch sigue siendo uno de mis regalos favoritos. Me encanta saber que nunca te separás de él porque siento que siempre lleva un pedacito de mí con vos. Aun así, si tengo que escoger mis favoritos, definitivamente son los conejitos. No sé por qué, pero siento que tienen demasiada energía nuestra; cada vez que los veo me recuerdan a nosotros y me sacan una sonrisa."
+  },
+  {
+    id: "corazon",
+    emoji: "❤️",
+    name: "Un corazón",
+    story: "¿Qué más puedo decir de tu hermoso corazón? Amor, tenés el corazón más lindo, más noble y más tierno que he conocido. La forma en la que amás, la paciencia que tenés conmigo, el cariño con el que hacés las cosas y el esfuerzo que ponés todos los días en nuestra relación es algo que admiro muchísimo. Gracias por quererme tan bonito, por hacerme sentir amado cada día y por demostrarme que el amor también puede sentirse como un hogar. Nunca cambies esa forma tan especial de ser."
+  },
+  {
+    id: "carta",
+    emoji: "💌",
+    name: "Una carta",
+    story: "Tus cartas significan muchísimo para mí. Son una de las cosas que más atesoro porque siento que en ellas puedo ver exactamente cómo se siente tu corazón. Cada palabra que escribís está llena de cariño y, cada vez que las vuelvo a leer, es como si pudiera entrar por un ratito en tu mentecita y entender la forma tan bonita en la que ves el mundo... y en la que me ves a mí. Son recuerdos que voy a guardar toda la vida."
+  }
+],
+
+  // Pantalla final
+  final: {
+    photos: [
+      "assets/images/1 (1).jpeg",
+      "assets/images/1 (2).jpeg",
+      "assets/images/1 (3).jpeg",
+      "assets/images/1 (4).jpeg",
+      "assets/images/1 (5).jpeg",
+      "assets/images/1 (6).jpeg",
+      "assets/images/1 (7).jpeg",
+      "assets/images/1 (8).jpeg",
+    ],
+      message: "Y hasta aquí llega este pequeñito recorrido por nuestra historia. ❤️\n\nMientras hacía esta página me di cuenta de algo muy bonito: lo linda que sos (en verdad ya lo sabia pero queria que quedase cool). Sos la razón por la que todos esos momentos significan tanto para mí.\n\nGracias por regalarme los meses más felices de mi vida, por quererme tan bonito, por hacerme sentir amado todos los días y por ser mi lugar seguro. \n\nTe amo con todo mi corazón, Pookie. Y si pudiera volver a empezar esta historia mil veces... te volvería a elegir en cada una de ellas.",
+    replayButtonText: "Felices 7 meses clickeame",
+    coupleNames: "Pookie Sebas & Jimenita Pookie"
+  },
+
+  // Easter eggs
+  easterEggs: {
+    heartClicksNeeded: 1,
+    secretHeartMessage: "¿Te casas conmigo?.",
+    secretDate: "2025-12-07",
+    secretLetter: "Y ahora la carta. Date la vuelta",
+    nicknameTrigger: "Pookie",
+    surpriseVideo: "assets/video/Video pookie bailando.mp4",
+    hiddenCollagePhotos: [
+      "assets/images/collage-1.jpg",
+      "assets/images/collage-2.jpg",
+      "assets/images/collage-3.jpg"
+    ],
+  }
+};
+// ============================================================
+//  FIN DEL CONTENIDO — no necesitas editar nada después de esto
+// ============================================================
+
+</script>
+
+<script id="game-logic">
+// ============================================================
+//  LÓGICA DEL JUEGO — no necesitas tocar esto
+// ============================================================
+
+const state = {
+  hearts: 0,
+  placesVisited: new Set(),
+  quizIndex: 0,
+  objectsFound: new Set(),
+  minigameScore: 0,
+  minigameTimeLeft: 30,
+  minigameRunning: false,
+  heartClicks: 0
+};
+
+let minigameInterval = null;
+let minigameSpawnInterval = null;
+
+function $(id) { return document.getElementById(id); }
+
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  $(id).classList.add('active');
+}
+
+function updateHeartsDisplay() {
+  $('hearts-count').textContent = state.hearts;
+}
+
+function addHearts(n) {
+  state.hearts += n;
+  updateHeartsDisplay();
+}
+
+// Dibuja una foto dentro de un marco tipo polaroid. Si el archivo todavía no
+// existe, muestra un espacio marcado con el nombre de archivo esperado.
+function renderPhoto(container, src, altText, small) {
+  const sizeClass = small ? ' polaroid-sm' : '';
+  const tilt = Math.random() < 0.5 ? 'tilt-left' : 'tilt-right';
+  const img = new Image();
+  img.onload = () => {
+    container.innerHTML = `<div class="polaroid ${tilt}${sizeClass}"><img class="modal-photo" src="${src}" alt="${altText}"></div>`;
+  };
+  img.onerror = () => {
+    const filename = src.split('/').pop();
+    container.innerHTML = `<div class="polaroid ${tilt}${sizeClass}"><div class="modal-photo-placeholder">📷<span>Coloca aquí:<br>${filename}</span></div></div>`;
+  };
+  img.src = src;
+}
+
+function closeModal() {
+  $('modal-overlay').classList.add('hidden');
+}
+
+// ===== INICIALIZACIÓN =====
+function init() {
+  $('intro-message').textContent = CONTENT.intro.message;
+  $('btn-start').textContent = CONTENT.intro.buttonText;
+  $('btn-replay').textContent = CONTENT.final.replayButtonText;
+  createFloatingHeartsBg();
+  bindEvents();
+}
+
+function createFloatingHeartsBg() {
+  const container = $('floating-hearts-bg');
+  const symbols = ['❤️', '💕', '💗', '✨'];
+  for (let i = 0; i < 12; i++) {
+    const el = document.createElement('div');
+    el.className = 'floating-heart-bg';
+    el.textContent = symbols[Math.floor(Math.random() * symbols.length)];
+    el.style.left = Math.random() * 100 + '%';
+    el.style.animationDuration = (10 + Math.random() * 10) + 's';
+    el.style.animationDelay = (Math.random() * 10) + 's';
+    container.appendChild(el);
+  }
+}
+
+function bindEvents() {
+  $('btn-start').addEventListener('click', () => {
+    $('hearts-display').classList.remove('hidden');
+    renderMap();
+    showScreen('screen-map');
+  });
+
+  $('heart-icon').addEventListener('click', () => {
+    state.heartClicks++;
+    if (state.heartClicks === CONTENT.easterEggs.heartClicksNeeded) {
+      showSecretToast(CONTENT.easterEggs.secretHeartMessage);
+    }
+  });
+
+  $('modal-close').addEventListener('click', closeModal);
+  $('modal-overlay').addEventListener('click', (e) => {
+    if (e.target.id === 'modal-overlay') closeModal();
+  });
+
+  $('btn-map-continue').addEventListener('click', () => {
+    renderQuizQuestion();
+    showScreen('screen-quiz');
+  });
+
+  $('btn-quiz-continue').addEventListener('click', () => {
+    renderObjects();
+    showScreen('screen-objects');
+  });
+
+  $('btn-objects-continue').addEventListener('click', () => {
+    showScreen('screen-minigame');
+  });
+
+  $('btn-minigame-start').addEventListener('click', startMinigame);
+
+  $('btn-minigame-continue').addEventListener('click', () => {
+    $('door-heart-count').textContent = state.hearts;
+    showScreen('screen-door');
+  });
+
+  $('btn-open-door').addEventListener('click', openDoor);
+
+  $('btn-replay').addEventListener('click', triggerCelebration);
+  $('btn-restart-game').addEventListener('click', restartGame);
+
+  $('btn-extras').addEventListener('click', () => {
+    $('extras-panel').classList.toggle('hidden');
+  });
+
+  $('btn-secret-date').addEventListener('click', checkSecretDate);
+  $('btn-nickname').addEventListener('click', checkNickname);
+
+  $('hidden-trigger').addEventListener('click', openCollageModal);
+  $('collage-close').addEventListener('click', () => $('collage-modal').classList.add('hidden'));
+  $('collage-modal').addEventListener('click', (e) => {
+    if (e.target.id === 'collage-modal') $('collage-modal').classList.add('hidden');
+  });
+}
+
+// ===== NIVEL 2: CAMINO DE RECUERDOS =====
+function renderMap() {
+  const trail = $('places-grid');
+  trail.innerHTML = '';
+  CONTENT.places.forEach((place, i) => {
+    const side = i % 2 === 0 ? 'trail-left' : 'trail-right';
+    const stop = document.createElement('div');
+    stop.className = `trail-stop ${side}` + (state.placesVisited.has(place.id) ? ' visited' : '');
+    stop.innerHTML = `
+      ${state.placesVisited.has(place.id) ? '<span class="check">✓</span>' : ''}
+      <span class="emoji">${place.emoji}</span>
+      <span class="name">${place.name}</span>
+    `;
+    stop.addEventListener('click', () => openPlace(place));
+    trail.appendChild(stop);
+  });
+  checkMapComplete();
+}
+
+function openPlace(place) {
+  const content = $('modal-content');
+  content.innerHTML = `
+    <div id="place-photo-container"></div>
+    <p class="modal-story story-text">${place.story}</p>
+    <p class="quiz-question">${place.question}</p>
+    <div class="options-list" id="place-options"></div>
+    <p class="feedback" id="place-feedback"></p>
+  `;
+  renderPhoto($('place-photo-container'), place.photo, place.name);
+
+  const optionsContainer = $('place-options');
+  place.options.forEach((opt, i) => {
+    const btn = document.createElement('button');
+    btn.className = 'option-btn';
+    btn.textContent = opt;
+    btn.addEventListener('click', () => answerPlace(place, i, btn));
+    optionsContainer.appendChild(btn);
+  });
+
+  $('modal-overlay').classList.remove('hidden');
+}
+
+function answerPlace(place, selectedIndex, btnEl) {
+  const feedback = $('place-feedback');
+
+  const isCorrect = Array.isArray(place.correct)
+    ? place.correct.includes(selectedIndex)
+    : selectedIndex === place.correct;
+
+  if (isCorrect) {
+    btnEl.classList.add('correct');
+    feedback.textContent = '¡Correcto! +1 ❤️';
+
+    if (!state.placesVisited.has(place.id)) {
+      state.placesVisited.add(place.id);
+      addHearts(1);
+    }
+
+    document.querySelectorAll('#place-options .option-btn').forEach(b => b.disabled = true);
+
+    setTimeout(() => {
+      closeModal();
+      renderMap();
+    }, 1000);
+
+  } else {
+    btnEl.classList.add('incorrect');
+    feedback.textContent = '¡Casi! Intenta de nuevo 💭';
+
+    setTimeout(() => {
+      btnEl.classList.remove('incorrect');
+    }, 600);
+  }
+}
+
+function checkMapComplete() {
+  if (state.placesVisited.size === CONTENT.places.length) {
+    $('btn-map-continue').classList.remove('hidden');
+  }
+}
+
+// ===== NIVEL 3: QUIZ =====
+function renderQuizQuestion() {
+  const q = CONTENT.quiz[state.quizIndex];
+  $('quiz-progress').textContent = `Pregunta ${state.quizIndex + 1} de ${CONTENT.quiz.length}`;
+  $('quiz-question').textContent = q.question;
+  $('quiz-feedback').textContent = '';
+  $('btn-quiz-continue').classList.add('hidden');
+
+  const optionsContainer = $('quiz-options');
+  optionsContainer.innerHTML = '';
+  q.options.forEach((opt, i) => {
+    const btn = document.createElement('button');
+    btn.className = 'option-btn';
+    btn.textContent = opt;
+    btn.addEventListener('click', () => answerQuiz(i, btn));
+    optionsContainer.appendChild(btn);
+  });
+}
+
+function answerQuiz(selectedIndex, btnEl) {
+  const q = CONTENT.quiz[state.quizIndex];
+  const feedback = $('quiz-feedback');
+
+  const isCorrect = Array.isArray(q.correct)
+    ? q.correct.includes(selectedIndex)
+    : selectedIndex === q.correct;
+
+  if (isCorrect) {
+    btnEl.classList.add('correct');
+    feedback.textContent = '¡Correcto! +1 ❤️';
+
+    addHearts(1);
+
+    document.querySelectorAll('#quiz-options .option-btn').forEach(b => b.disabled = true);
+
+    setTimeout(() => {
+      state.quizIndex++;
+
+      if (state.quizIndex < CONTENT.quiz.length) {
+        renderQuizQuestion();
+      } else {
+        $('quiz-question').textContent = '¡Terminaste el quiz! 💕';
+        $('quiz-options').innerHTML = '';
+        $('quiz-progress').textContent = '';
+        $('btn-quiz-continue').classList.remove('hidden');
+      }
+    }, 900);
+
+  } else {
+    btnEl.classList.add('incorrect');
+    feedback.textContent = '¡Casi! Intenta de nuevo 💭';
+
+    setTimeout(() => {
+      btnEl.classList.remove('incorrect');
+    }, 600);
+  }
+}
+
+// ===== NIVEL 4: OBJETOS =====
+const OBJECT_POSITIONS = [
+  { top: '15%', left: '10%' },
+  { top: '55%', left: '18%' },
+  { top: '22%', left: '68%' },
+  { top: '65%', left: '62%' },
+];
+
+function renderObjects() {
+  const room = $('objects-room');
+  room.innerHTML = '';
+  CONTENT.objects.forEach((obj, i) => {
+    const el = document.createElement('div');
+    el.className = 'room-object' + (state.objectsFound.has(obj.id) ? ' found' : '');
+    el.textContent = obj.emoji;
+    const pos = OBJECT_POSITIONS[i % OBJECT_POSITIONS.length];
+    el.style.top = pos.top;
+    el.style.left = pos.left;
+    el.addEventListener('click', () => findObject(obj, el));
+    room.appendChild(el);
+  });
+  checkObjectsComplete();
+}
+
+function findObject(obj, el) {
+  if (!state.objectsFound.has(obj.id)) {
+    state.objectsFound.add(obj.id);
+    el.classList.add('found');
+    addHearts(1);
+    checkObjectsComplete();
+  }
+  showObjectStory(obj);
+}
+
+function showObjectStory(obj) {
+  $('modal-content').innerHTML = `
+    <p style="font-size:3rem; margin-bottom:12px;">${obj.emoji}</p>
+    <p class="quiz-question">${obj.name}</p>
+    <p class="modal-story story-text">${obj.story}</p>
+  `;
+  $('modal-overlay').classList.remove('hidden');
+}
+
+function checkObjectsComplete() {
+  if (state.objectsFound.size === CONTENT.objects.length) {
+    $('btn-objects-continue').classList.remove('hidden');
+  }
+}
+
+// ===== NIVEL 5: MINIJUEGO =====
+function startMinigame() {
+  state.minigameScore = 0;
+  state.minigameTimeLeft = 30;
+  state.minigameRunning = true;
+  $('minigame-score').textContent = 0;
+  $('minigame-time').textContent = 30;
+  $('btn-minigame-start').classList.add('hidden');
+  $('minigame-results').classList.add('hidden');
+  $('minigame-area').innerHTML = '';
+
+  minigameSpawnInterval = setInterval(spawnFallingItem, 700);
+  minigameInterval = setInterval(() => {
+    state.minigameTimeLeft--;
+    $('minigame-time').textContent = state.minigameTimeLeft;
+    if (state.minigameTimeLeft <= 0) endMinigame();
+  }, 1000);
+}
+
+function spawnFallingItem() {
+  const area = $('minigame-area');
+  const rand = Math.random();
+  let type;
+  if (rand < 0.45) type = 'heart';
+  else if (rand < 0.65) type = 'kiss';
+  else if (rand < 0.85) type = 'tear';
+  else type = 'clock';
+
+  const symbols = { heart: '❤️', kiss: '💋', tear: '😭', clock: '⏰' };
+  const el = document.createElement('div');
+  el.className = 'falling-item';
+  el.textContent = symbols[type];
+  el.style.left = (Math.random() * 85) + '%';
+  el.style.animationDuration = (2.2 + Math.random() * 1.3) + 's';
+  el.addEventListener('click', () => catchItem(type, el));
+  el.addEventListener('animationend', () => el.remove());
+  area.appendChild(el);
+}
+
+function catchItem(type, el) {
+  if (!state.minigameRunning) return;
+  if (type === 'heart') state.minigameScore += 1;
+  if (type === 'kiss') state.minigameScore += 2;
+  if (type === 'tear') state.minigameScore -= 1;
+  if (type === 'clock') state.minigameTimeLeft += 3;
+  el.remove();
+  $('minigame-score').textContent = state.minigameScore;
+  $('minigame-time').textContent = state.minigameTimeLeft;
+}
+
+function endMinigame() {
+  state.minigameRunning = false;
+  clearInterval(minigameInterval);
+  clearInterval(minigameSpawnInterval);
+  $('minigame-area').innerHTML = '';
+  let bonus = 0;
+  if (state.minigameScore >= 3) bonus = 1;
+  if (state.minigameScore >= 10) bonus = 2;
+  addHearts(bonus);
+  $('minigame-results-text').textContent = `¡Terminaste! Conseguiste ${state.minigameScore} puntos (+${bonus} ❤️ de bono)`;
+  $('minigame-results').classList.remove('hidden');
+}
+
+// ===== NIVEL 6: PUERTA =====
+function openDoor() {
+  const container = document.querySelector('.door-container');
+  container.classList.add('open');
+  $('btn-open-door').disabled = true;
+  setTimeout(startFinalSequence, 1400);
+}
+
+// ===== FINAL =====
+function startFinalSequence() {
+  showScreen('screen-final');
+  const photosContainer = $('final-photos');
+  photosContainer.innerHTML = '';
+  $('final-message').textContent = '';
+  $('celebration').classList.add('hidden');
+
+  CONTENT.final.photos.forEach((src, i) => {
+    setTimeout(() => {
+      const wrapper = document.createElement('div');
+      renderPhoto(wrapper, src, `Foto ${i + 1}`, true);
+      photosContainer.appendChild(wrapper);
+    }, i * 400);
+  });
+
+  setTimeout(() => {
+    $('final-message').textContent = CONTENT.final.message;
+  }, CONTENT.final.photos.length * 400 + 500);
+}
+
+function triggerCelebration() {
+  $('celebration').classList.remove('hidden');
+  $('couple-names').textContent = CONTENT.final.coupleNames;
+  addConfettiBurst();
+  setTimeout(addConfettiBurst, 2200);
+  setTimeout(launchFireworksSequence, 400);
+}
+
+function restartGame() {
+  state.hearts = 0;
+  state.placesVisited.clear();
+  state.quizIndex = 0;
+  state.objectsFound.clear();
+  state.heartClicks = 0;
+  updateHeartsDisplay();
+  $('hearts-display').classList.add('hidden');
+  $('celebration').classList.add('hidden');
+  $('extras-panel').classList.add('hidden');
+  document.querySelector('.door-container').classList.remove('open');
+  $('btn-open-door').disabled = false;
+  showScreen('screen-intro');
+}
+
+// ===== EASTER EGGS =====
+function showSecretToast(message) {
+  const toast = $('secret-toast');
+  toast.textContent = message;
+  toast.classList.remove('hidden');
+  setTimeout(() => toast.classList.add('hidden'), 5000);
+}
+
+function checkSecretDate() {
+  const input = $('secret-date-input').value.trim();
+  const result = $('secret-letter-result');
+  if (input === CONTENT.easterEggs.secretDate) {
+    result.textContent = CONTENT.easterEggs.secretLetter;
+  } else {
+    result.textContent = 'Esa no es la fecha... ¡sigue intentando! 💭';
+  }
+  result.classList.remove('hidden');
+}
+
+function checkNickname() {
+  const input = $('nickname-input').value.trim().toLowerCase();
+  const result = $('surprise-video-result');
+  if (input === CONTENT.easterEggs.nicknameTrigger.toLowerCase()) {
+    result.innerHTML = `<video controls style="width:100%; border-radius:12px;" src="${CONTENT.easterEggs.surpriseVideo}"></video>`;
+  } else {
+    result.textContent = 'Mmm, ese no es 💭';
+  }
+  result.classList.remove('hidden');
+}
+
+function openCollageModal() {
+  const content = $('collage-content');
+  content.innerHTML = '<p class="quiz-question">Encontraste el secreto escondido 💕</p>';
+  const gallery = document.createElement('div');
+  gallery.className = 'collage-gallery';
+  CONTENT.easterEggs.hiddenCollagePhotos.forEach(src => {
+    const wrapper = document.createElement('div');
+    renderPhoto(wrapper, src, 'Collage', true);
+    gallery.appendChild(wrapper);
+  });
+  content.appendChild(gallery);
+
+}
+
+// ===== EFECTOS: CONFETI Y FUEGOS ARTIFICIALES (motor unificado) =====
+let effectParticles = [];
+let effectAnimating = false;
+
+function ensureCanvasSize() {
+  const canvas = $('effects-canvas');
+  canvas.width = window.innerWidth;
+  canvas.height = window.innerHeight;
+  return canvas;
+}
+
+function addConfettiBurst() {
+  const canvas = ensureCanvasSize();
+  const colors = ['#a6355a', '#c9a24b', '#c9909b', '#fffbf3', '#7c2743'];
+  for (let i = 0; i < 140; i++) {
+    effectParticles.push({
+      type: 'confetti',
+      x: Math.random() * canvas.width,
+      y: -20 - Math.random() * canvas.height * 0.4,
+      w: 6 + Math.random() * 6,
+      h: 8 + Math.random() * 10,
+      color: colors[Math.floor(Math.random() * colors.length)],
+      speedY: 1.4 + Math.random() * 2,
+      speedX: -2 + Math.random() * 4,
+      rotation: Math.random() * 360,
+      rotationSpeed: -5 + Math.random() * 10,
+      life: 420
+    });
+  }
+  startEffectsLoop();
+}
+
+function addFireworkBurst(x, y) {
+  const colors = ['#a6355a', '#c9a24b', '#c9909b', '#7c2743', '#fffbf3'];
+  const color = colors[Math.floor(Math.random() * colors.length)];
+  const count = 40;
+  for (let i = 0; i < count; i++) {
+    const angle = (Math.PI * 2 * i) / count;
+    const speed = 2 + Math.random() * 3;
+    effectParticles.push({
+      type: 'firework',
+      x, y,
+      vx: Math.cos(angle) * speed,
+      vy: Math.sin(angle) * speed,
+      color,
+      life: 85
+    });
+  }
+  startEffectsLoop();
+}
+
+function launchFireworksSequence() {
+  const canvas = ensureCanvasSize();
+  let launches = 0;
+  const interval = setInterval(() => {
+    addFireworkBurst(
+      canvas.width * (0.2 + Math.random() * 0.6),
+      canvas.height * (0.15 + Math.random() * 0.35)
+    );
+    launches++;
+    if (launches >= 10) clearInterval(interval);
+  }, 500);
+}
+
+function startEffectsLoop() {
+  if (effectAnimating) return;
+  effectAnimating = true;
+  const canvas = $('effects-canvas');
+  const ctx = canvas.getContext('2d');
+
+  function step() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    effectParticles.forEach(p => {
+      if (p.type === 'confetti') {
+        p.y += p.speedY;
+        p.x += p.speedX;
+        p.rotation += p.rotationSpeed;
+        p.life--;
+        ctx.save();
+        ctx.translate(p.x, p.y);
+        ctx.rotate(p.rotation * Math.PI / 180);
+        ctx.fillStyle = p.color;
+        ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+        ctx.restore();
+      } else if (p.type === 'firework') {
+        p.x += p.vx;
+        p.y += p.vy;
+        p.vy += 0.03;
+        p.life--;
+        ctx.globalAlpha = Math.max(p.life / 85, 0);
+        ctx.fillStyle = p.color;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, 3, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.globalAlpha = 1;
+      }
+    });
+    effectParticles = effectParticles.filter(p => p.life > 0);
+    if (effectParticles.length > 0) {
+      requestAnimationFrame(step);
+    } else {
+      effectAnimating = false;
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+    }
+  }
+  requestAnimationFrame(step);
+}
+
+// ===== ARRANQUE =====
+document.addEventListener('DOMContentLoaded', init);
+
+</script>
+
+</body>
+</html>
